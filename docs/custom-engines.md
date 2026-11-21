@@ -174,6 +174,41 @@ entry:
   also depends on the chosen model; the driver cannot add vision to a text-only
   model. See [tool verification](verification/openai-tools.md) for scope and tests.
 
+### Example: local Ollama
+
+Point an `openai-compat` instance at Ollama's OpenAI-compatible endpoint and use
+its `ollama` catalog, so the model picker reflects the models actually installed:
+
+```json
+{
+  "defaultModelSelection": { "instanceId": "ollama", "model": "qwen2.5-coder:14b" },
+  "instances": {
+    "ollama": {
+      "driver": "openai-compat",
+      "displayName": "Ollama local",
+      "access": "custom",
+      "config": {
+        "url": "http://127.0.0.1:11434/v1",
+        "key": "ollama",
+        "catalog": "ollama"
+      }
+    }
+  }
+}
+```
+
+With `qwen2.5-coder:14b` (primary, code and tool calls),
+`DeepSeek-V4-Pro-Qwen3.5-9B`, `mistral-nemo:12b`, `phi4-mini` and `llama3.2:3b`
+installed, the driver lists all five as chat models. `nomic-embed-text` also
+appears in Ollama's `/api/tags` but is deliberately excluded from that catalog:
+its `nomic-bert` model family marks it as an embeddings model. OpenMausBot has
+no embeddings-provider setting — bot memory recall uses SQLite FTS5 full-text
+search, not vector embeddings (see [memory recall](memory.md#recall-before-each-turn)).
+Its presence in Ollama is therefore expected, not a missing configuration.
+
+For this repository's checked-in template and the idempotent config writer,
+see [Local Ollama setup](ollama-local.md).
+
 ### Example: Alibaba Cloud Model Studio (Qwen)
 
 Use the `openai-compat` instance above with your Model Studio API key and a

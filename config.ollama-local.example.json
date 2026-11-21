@@ -1,0 +1,81 @@
+{
+  "defaultModelSelection": {
+    "instanceId": "ollama",
+    "model": "qwen2.5-coder:14b"
+  },
+  "instances": {
+    "grok": { "driver": "grokAgent" },
+    "kimi": { "driver": "kimiAgent" },
+    "droid": { "driver": "droidAgent" },
+    "cursor": { "driver": "cursorAgent" },
+    "githubCopilot": { "driver": "copilotAgent" },
+    "commandCode": { "driver": "commandCodeAgent" },
+    "kiro": { "driver": "kiroAgent" },
+    "devin": { "driver": "devinAgent" },
+    "claude": { "driver": "claudeAgent" },
+    "codex": { "driver": "codex" },
+    "chatgpt": { "driver": "codex", "displayName": "ChatGPT plan", "config": { "authMode": "chatgpt-plan" } },
+    "antigravity": { "driver": "antigravityAgent" },
+    "opencodeGo": { "driver": "opencodeGo" },
+    "openaiCompat": { "driver": "openai-compat" },
+    "mistral": { "driver": "mistral" },
+    "mistralVibe": { "driver": "mistralVibeAgent" },
+    "cerebras": { "driver": "cerebras" },
+    "groq": { "driver": "groq" },
+    "greenference": { "driver": "greenference" },
+    "modelgo": { "driver": "modelgo" },
+    "meta": { "driver": "meta" },
+    "deepseek": { "driver": "deepseekAgent" },
+    "museCode": { "driver": "museCode" },
+    "openai": {
+      "driver": "openai-compat",
+      "displayName": "OpenAI",
+      "access": "api",
+      "icon": { "kind": "preset", "preset": "openai" },
+      "config": { "url": "https://api.openai.com/v1", "apiKeyEnv": "OMB_OPENAI_API_KEY", "catalog": "openai" }
+    },
+    "claudeApi": {
+      "driver": "claudeAgent",
+      "displayName": "Claude (API key)",
+      "access": "api",
+      "icon": { "kind": "preset", "preset": "anthropic" },
+      "config": { "requireApiKey": true }
+    },
+    "xaiApi": {
+      "driver": "grok",
+      "displayName": "xAI",
+      "access": "api",
+      "icon": { "kind": "preset", "preset": "xai" }
+    },
+    "openrouter": {
+      "driver": "openai-compat",
+      "displayName": "OpenRouter",
+      "access": "api",
+      "icon": { "kind": "preset", "preset": "openrouter" },
+      "config": { "url": "https://openrouter.ai/api/v1", "apiKeyEnv": "OMB_OPENROUTER_API_KEY" }
+    },
+    "qwen": { "driver": "qwenAgent" },
+    "hermes": { "driver": "hermesAgent" },
+    "cline": { "driver": "clineAgent" },
+    "pi": { "driver": "piAgent" },
+    "omp": { "driver": "ompAgent" },
+    "ollama": {
+      "driver": "openai-compat",
+      "displayName": "Ollama local",
+      "access": "custom",
+      "config": {
+        "url": "http://127.0.0.1:11434/v1",
+        "key": "ollama",
+        "catalog": "ollama"
+      }
+    }
+  },
+  "mcpServers": {
+    "ca": {
+      "command": "/home/medin/output_proyecto_craft/target/release/ca-mcp",
+      "args": [],
+      "env": {},
+      "enabled": true
+    }
+  }
+}

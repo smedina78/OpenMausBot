@@ -99,6 +99,11 @@ Automatic recall prefers a matching passage over the opening of a topic with
 a matching name. Current topic search excludes superseded entries; their text
 remains in the file for historical review.
 
+Recall uses SQLite FTS5 full-text search (`memory_fts`, fed by `memory_files`),
+not vector embeddings. There is no embeddings-provider setting in `config.json`:
+an embeddings model installed in a local engine, such as `nomic-embed-text` in
+Ollama, is available to that engine but is not used for memory recall here.
+
 It is placed in the message, not the system prompt, on purpose: the prompt's
 changing half is re-sent whole whenever any part of it changes, and recall
 changes nearly every turn. Rooms, routine runs (which start fresh), and turns

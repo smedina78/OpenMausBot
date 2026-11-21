@@ -366,6 +366,12 @@ Requirements: **macOS, Windows, or Ubuntu 24.04 x64**, **Node 24+**, **pnpm**, a
 [`codex`](https://github.com/openai/codex), or [`grok`](https://x.ai/cli) — installed and logged in. They appear
 in the model picker automatically.
 
+For a fully local fleet, run `node scripts/provision-ollama-local.mjs` from the
+repository root, then `pnpm omb`. The idempotent writer registers the Ollama
+instance, selects `qwen2.5-coder:14b` as the default and connects the Craft `ca`
+MCP server. See [Local Ollama setup](docs/ollama-local.md) for model roles, the
+embeddings caveat and the MCP bridge.
+
 Package the desktop application:
 
 ```sh
