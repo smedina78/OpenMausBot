@@ -3,6 +3,15 @@
     "instanceId": "ollama",
     "model": "qwen2.5-coder:14b"
   },
+  "memory": {
+    "embeddings": {
+      "enabled": true,
+      "url": "http://127.0.0.1:11434",
+      "model": "nomic-embed-text:latest",
+      "minScore": 0.4,
+      "limit": 3
+    }
+  },
   "instances": {
     "grok": { "driver": "grokAgent" },
     "kimi": { "driver": "kimiAgent" },

@@ -99,10 +99,17 @@ Automatic recall prefers a matching passage over the opening of a topic with
 a matching name. Current topic search excludes superseded entries; their text
 remains in the file for historical review.
 
-Recall uses SQLite FTS5 full-text search (`memory_fts`, fed by `memory_files`),
-not vector embeddings. There is no embeddings-provider setting in `config.json`:
-an embeddings model installed in a local engine, such as `nomic-embed-text` in
-Ollama, is available to that engine but is not used for memory recall here.
+Recall uses SQLite FTS5 full-text search (`memory_fts`, fed by `memory_files`) as
+its authoritative index. An optional, additive semantic layer can be switched
+on with `memory.embeddings` in `config.json`: it embeds the same memory topic
+files with an Ollama-compatible `/api/embed` endpoint (default
+`http://127.0.0.1:11434` and `nomic-embed-text`), stores the vectors in a
+separate `memory_embeddings` table, and recalls up to three passages by cosine
+similarity even when the message shares no words with the note. Those passages
+get their own fenced block with the same injection-safety wording; a hit that
+FTS also found is ranked ahead by reciprocal-rank fusion. The layer is off by
+default, never rewrites an FTS result, and stays silent when the embedder is
+unreachable. See [local Ollama setup](ollama-local.md#models).
 
 It is placed in the message, not the system prompt, on purpose: the prompt's
 changing half is re-sent whole whenever any part of it changes, and recall

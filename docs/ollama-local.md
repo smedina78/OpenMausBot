@@ -14,8 +14,9 @@ node scripts/provision-ollama-local.mjs   # merges into ~/.openmausbot/config.js
 pnpm omb                                  # start the server; open the URL it prints
 ```
 
-The writer preserves existing instances and MCP servers; it only reapplies the
-`ollama` instance, the `qwen2.5-coder:14b` default and the `ca` server. Set
+The writer preserves existing instances, MCP servers and other `memory`
+settings; it only reapplies the `ollama` instance, the `qwen2.5-coder:14b`
+default, the `memory.embeddings` layer and the `ca` server. Set
 `OMB_DATA_DIR` to provision a different data directory instead. It also probes
 `/api/tags` and prints `ok` or `MISSING` for each expected model, exiting non-zero
 if one is absent.
@@ -33,10 +34,15 @@ if one is absent.
 
 The driver discovers chat models from Ollama's `/api/tags` through the `ollama`
 catalog. `nomic-embed-text` is intentionally excluded from the chat picker
-because its `nomic-bert` family identifies it as an embeddings model. There is
-no embeddings-provider setting in OpenMausBot: memory recall uses SQLite FTS5,
-so that model remains available to Ollama but is not wired to memory. See
-[memory recall](memory.md#recall-before-each-turn).
+because its `nomic-bert` family identifies it as an embeddings model.
+
+Memory recall stays authoritative on SQLite FTS5, but the local template turns
+on the additive semantic layer with `memory.embeddings`: changed topic files are
+embedded through `POST /api/embed` with `nomic-embed-text:latest`, and a note can
+now be recalled by meaning even when the message shares no words with it. The
+vectors live in their own `memory_embeddings` table and never replace an FTS
+result; the block is omitted if Ollama is unreachable. Set `enabled: false` to
+keep the old behavior. See [memory recall](memory.md#recall-before-each-turn).
 
 Tool-heavy turns consume context quickly. If a turn hits the context limit,
 give the coder model a larger window (a `qwen2.5-coder:14b-omb-32k` variant at

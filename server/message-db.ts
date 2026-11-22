@@ -166,6 +166,11 @@ export function prepared(sql: string): StatementSync {
   return statement;
 }
 
+/** Direct handle for additive indexes stored beside the transcript tables. */
+export function withMessageDb<T>(fn: (database: DatabaseSync) => T): T {
+  return fn(db());
+}
+
 let transactionDepth = 0;
 function transaction<T>(fn: (database: DatabaseSync) => T): T {
   const database = db();

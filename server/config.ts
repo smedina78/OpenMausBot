@@ -402,6 +402,17 @@ const appConfigSchema = z.object({
     captureQuietMs: z.number().int().min(1_000).max(24 * 60 * 60_000).optional(),
     /** Local hour (0-23) after which the nightly tidy-up runs. */
     tidyHour: z.number().int().min(0).max(23).optional(),
+    /** Additive semantic recall over the same memory files. Off unless enabled. */
+    embeddings: z.object({
+      enabled: z.boolean().optional(),
+      /** Ollama base URL; a trailing /v1 is removed before /api/embed is appended. */
+      url: z.string().url().optional(),
+      model: z.string().trim().min(1).max(200).optional(),
+      /** Minimum cosine similarity for a passage to be recalled. */
+      minScore: z.number().min(0).max(1).optional(),
+      limit: z.number().int().min(1).max(12).optional(),
+      timeoutMs: z.number().int().min(1_000).max(120_000).optional(),
+    }).strict().optional(),
   }).strict().optional(),
   threads: threadsConfigSchema.optional(), /** Burst mode on an open-source install; a Cloud's plan sets it instead. `maxParallel`: burst threads running at once (default 10). */ burst: z.object({ maxParallel: z.number().int().min(1).max(100).optional() }).strict().optional(),
   /** Minimum days of decision-log month files kept; OMB_DECISION_RETENTION_DAYS wins. */
@@ -482,7 +493,18 @@ export interface AppConfig extends HelperConfig {
   mcp?: { callTimeoutMinutes?: number };
   threads?: { maxConcurrentPerBot: number; eventLogMaxBytes?: number; eventLogRetentionDays?: number }; burst?: { maxParallel?: number };
   context?: { rebuildBytes?: number; compactAt?: number; autoCompact?: boolean; roomCompactAt?: number; roomSessions?: boolean; replayToolHistory?: boolean };
-  memory?: { captureQuietMs?: number; tidyHour?: number };
+  memory?: {
+    captureQuietMs?: number;
+    tidyHour?: number;
+    embeddings?: {
+      enabled?: boolean;
+      url?: string;
+      model?: string;
+      minScore?: number;
+      limit?: number;
+      timeoutMs?: number;
+    };
+  };
   localVm?: { mode?: "shared" | "per-bot" | "pool"; maxInstances?: number; idleTimeoutMinutes?: number; preserveInstalledApps?: boolean; memoryGb?: number; cpus?: number };
   features?: { skillAuthoring?: boolean; skillReview?: boolean; skillReviewSteps?: number; showToolCalls?: boolean; browser?: boolean; sharedComputers?: boolean; claudeUserMcp?: boolean; claudeUserSkills?: boolean; llmThreadTitles?: boolean; smartSetupChoices?: boolean; autoRecall?: boolean; skillsLibrary?: boolean; shareLearnedSkills?: "off" | "ask" | "auto"; roomMemoryCapture?: boolean; parallelRoomJobs?: boolean; acpPlanLines?: boolean; agentsToolBridge?: boolean; savedSteps?: boolean; usbPhoneTakeover?: boolean; cloudComputerAutoReplace?: boolean; phonePush?: boolean };
   onboarding?: { completedAt?: string; version?: number; reelSeen?: boolean; hintsSeen?: string[]; firstTurnAt?: string };
@@ -648,6 +670,23 @@ export function captureQuietMs(cfg: AppConfig): number {
 
 export function tidyHour(cfg: AppConfig): number {
   return cfg.memory?.tidyHour ?? DEFAULT_TIDY_HOUR;
+}
+
+export const DEFAULT_EMBEDDING_URL = "http://127.0.0.1:11434";
+export const DEFAULT_EMBEDDING_MODEL = "nomic-embed-text";
+
+export function semanticMemoryConfig(cfg: Pick<AppConfig, "memory">): {
+  url: string; model: string; minScore: number; limit: number; timeoutMs: number;
+} | null {
+  const embeddings = cfg.memory?.embeddings;
+  if (!embeddings?.enabled) return null;
+  return {
+    url: embeddings.url?.trim() || DEFAULT_EMBEDDING_URL,
+    model: embeddings.model?.trim() || DEFAULT_EMBEDDING_MODEL,
+    minScore: embeddings.minScore ?? 0.4,
+    limit: embeddings.limit ?? 3,
+    timeoutMs: embeddings.timeoutMs ?? 10_000,
+  };
 }
 
 export function showToolCallsEnabled(cfg: AppConfig): boolean {
