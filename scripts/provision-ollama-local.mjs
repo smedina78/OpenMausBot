@@ -17,9 +17,9 @@ const merged = {
   ...current,
   ...template,
   defaultModelSelection: template.defaultModelSelection,
-  instances: { ...template.instances, ...(current.instances ?? {}), ollama: template.instances.ollama },
-  mcpServers: { ...template.mcpServers, ...(current.mcpServers ?? {}), ca: template.mcpServers.ca },
-  memory: { ...(current.memory ?? {}), ...template.memory, embeddings: template.memory.embeddings },
+  instances: { ...template.instances, ...current.instances, ollama: template.instances.ollama },
+  mcpServers: { ...template.mcpServers, ...current.mcpServers, ca: template.mcpServers.ca },
+  memory: { ...current.memory, ...template.memory, embeddings: template.memory.embeddings },
 };
 mkdirSync(dataDir, { recursive: true });
 writeFileSync(configPath, `${JSON.stringify(merged, null, 2)}\n`, "utf8");
