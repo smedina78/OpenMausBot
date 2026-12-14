@@ -45,6 +45,7 @@ const LINES: Record<string, number> = {
   "src/components/AttachmentPreview.tsx": 1034,
   "server/meetings/meetbot.ts": 1047,
   "electron/data-dir-lease.node-test.mjs": 846, // the data-folder lease's own tests: many platform cases (Windows probes in data-dir-lease-windows.node-test.mjs)
+  "server/message-db.ts": 1005, // the SQLite message store: schema, migrations and the glue around its query modules
 };
 
 function sourceFiles(): string[] {
