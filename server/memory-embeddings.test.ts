@@ -127,7 +127,7 @@ describe("semantic recall with a loopback Ollama", () => {
     expect(passages?.map((passage) => passage.label)).toEqual(["memory/drink.md"]);
     expect(passages![0]!.score).toBeGreaterThan(0.4);
 
-    const block = renderRecall([], undefined, passages)!;
+    const block = renderRecall([], undefined, passages ?? undefined)!;
     expect(block.semantic).toBe(1);
     expect(block.text).toContain(SEMANTIC_OPEN);
     expect(block.text).toContain(SEMANTIC_CLOSE);

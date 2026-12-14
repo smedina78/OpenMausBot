@@ -22,5 +22,10 @@ onlyBuiltDependencies:
 # Transitive packages whose parents still allow a release with a published advisory: mermaid allows an older dompurify
 # and ajv an older fast-uri. Force the patched releases.
 overrides:
-  dompurify: 3.4.17
+  dompurify: 3.5.0
   fast-uri: 3.1.9
+  sharp: 0.35.5
+  tar: 7.5.24
+  "undici@>=7.0.0 <8.0.0": 7.30.5
+  "undici@>=8.0.0": 8.12.2
+  ws: 8.23.0

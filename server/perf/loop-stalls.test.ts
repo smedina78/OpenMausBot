@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { IntervalHistogram } from "node:perf_hooks";
+import type { ELDHistogram } from "node:perf_hooks";
 import { setTimeout as delay } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
 
@@ -64,7 +64,7 @@ describe("the loop stall recorder", () => {
       get max() { return delays.length ? (Math.max(...delays) + STALL_RESOLUTION_MS) * 1e6 : 0; },
       get percentiles() { return new Map(delays.length ? [[0, 20.1e6], [99, 20.1e6], [100, (Math.max(...delays) + STALL_RESOLUTION_MS) * 1e6]] : []); },
       reset() { delays.length = 0; }, enable: () => true, disable: () => true,
-    } as unknown as IntervalHistogram;
+    } as unknown as ELDHistogram;
     let mono = 0, waited: number | null = 0;
     const resumed: number[] = [];
     const stalls = createLoopStalls({ histogram, monotonic: () => mono, idle: () => waited, resumed: (ms) => resumed.push(ms) });

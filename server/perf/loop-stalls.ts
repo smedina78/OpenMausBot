@@ -3,7 +3,7 @@
 // one timer once a minute, so it missed 2–3 s stalls a probe saw; this does not. Numbers only, no names or content. A
 // minute whose longest delay the loop only waited through (loop-pause.ts) holds a sleep or a pause, counted apart.
 import { AsyncLocalStorage } from "node:async_hooks";
-import { monitorEventLoopDelay, performance, type IntervalHistogram } from "node:perf_hooks";
+import { monitorEventLoopDelay, performance, type ELDHistogram } from "node:perf_hooks";
 
 import { loopIdleMs, pausedNotStalled } from "./loop-pause.ts";
 
@@ -59,7 +59,7 @@ export interface StallsReport {
 const lateMs = (ns: number, resolutionMs: number) => Math.max(0, Math.round(ns / 1e5) / 10 - resolutionMs);
 
 /** A minute with `pausedMs` set held a sleep or a pause: its delays are left out, since one sample cannot be taken out. */
-function minuteOf(histogram: Pick<IntervalHistogram, "count" | "max" | "percentiles">, tallies: Record<BlockingKind, Tally>, resolutionMs: number, pausedMs: number | null): Minute {
+function minuteOf(histogram: Pick<ELDHistogram, "count" | "max" | "percentiles">, tallies: Record<BlockingKind, Tally>, resolutionMs: number, pausedMs: number | null): Minute {
   const tallied = { saves: { ...tallies.saves }, runtimeReads: { ...tallies.runtimeReads } };
   if (pausedMs !== null) return { count: 0, points: [], maxMs: 0, ...tallied, pauses: { n: 1, ms: pausedMs, maxMs: pausedMs } };
   const points = [...histogram.percentiles].map(([percentile, ns]) => [percentile, lateMs(ns, resolutionMs)] as [number, number]).sort((a, b) => a[0] - b[0]);
@@ -103,7 +103,7 @@ export const MINUTE_MS = 60_000;
 const MINUTES_KEPT = 60;
 
 export interface LoopStallsOptions {
-  histogram?: IntervalHistogram;
+  histogram?: ELDHistogram;
   minuteMs?: number;
   resolutionMs?: number;
   monotonic?: () => number;
